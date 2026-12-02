@@ -2,6 +2,29 @@
 
 서비스: https://pathfolio.dinero.kr/ · 저장소: https://github.com/dinero108/web3-2026
 
+## 소스 코드와 실행 방법
+
+수정 가능한 프로젝트 전체 소스는 [`source/`](source/)에서 확인할 수 있습니다. 웹 화면, DID 암호화 보관함, SBT 스마트컨트랙트, AI 중계 함수와 테스트를 포함합니다.
+
+```sh
+git clone https://github.com/dinero108/web3-2026.git
+cd web3-2026/source
+npm ci
+npm run dev
+```
+
+Node.js 22.13 이상이 필요합니다. 검사는 `npm test`, 배포 파일 생성은 `npm run build`, 스마트컨트랙트 검사는 `npm run contract:test`로 실행합니다.
+
+| 경로 | 내용 |
+| --- | --- |
+| [`source/src/`](source/src/) | React 화면, DID 확인, 암호화 저장, 활동 기록과 AI 추천 |
+| [`source/contracts/`](source/contracts/) | Sepolia용 SBT 스마트컨트랙트와 테스트 |
+| [`source/supabase/`](source/supabase/) | AI 중계 함수, 요청 제한 SQL, 이전 클라우드 버전 참고 자료 |
+| [`source/tests/`](source/tests/) | 기능 테스트 |
+| [`source/README.md`](source/README.md) | 상세 설계와 서버 설정 방법 |
+
+저장소 루트의 `index.html`, JavaScript·CSS 파일과 `CNAME`은 현재 GitHub Pages 서비스용입니다. 수정 작업은 `source/`에서 진행하며, 빌드 전 소스의 `index.html`을 운영 루트로 복사하지 않습니다. 비밀 키와 `.env` 파일, 개인 보관함 자료는 소스에 포함하지 않습니다.
+
 ## DID 중심 화면 구성
 
 첫 화면은 지갑 확인 → 보관함 열기 → 경험 기록 순서와 데이터 보관 위치를 안내한다. 로그인 후 나의 보관함에서 실제 활동·파일 수, 활동 종류, 첨부 용량, 최근 기록과 백업 버튼을 확인할 수 있다. 활동 목록은 검색·종류 필터·날짜 정렬을 지원하며, 상세 보기와 수정·선택 파일 공유로 이어진다. 왼쪽 작업 메뉴는 휴대폰에서 상단 메뉴로 바뀐다. 인증·암호화 저장 형식은 기존 DID 버전과 동일하여 새 백업 이전 없이 기존 기기 보관함을 열 수 있다.
@@ -39,14 +62,14 @@
 - 기존 Supabase 계정·활동·파일은 삭제하거나 변경하지 않았다. 이번 변경은 새 사이트의 저장 경로를 바꾼 것이다. 기존 서버 자료를 완전히 지우려면 복구·백업 후 별도 삭제 절차가 필요하다.
 - 기존 계정 자료를 자동으로 옮기는 기능은 제공하지 않는다. 기존 JSON 백업은 내 프로필에서 활동 본문을 가져올 수 있다. 서버 주소만 있는 첨부파일은 원본을 다시 첨부해야 한다.
 - 기존 서버 공개 링크는 새 앱에서 조회하지 않는다. 예전에 공개한 파일·데이터의 서버 공개 권한까지 이 변경이 자동으로 철회하지는 않는다.
-- 이메일 회원가입·비밀번호 재설정·클라우드 동기화은 새 화면에서 제공하지 않는다. AI 추천은 별도 동의 후 제공한다. 운영자는 보관함 비밀번호나 삭제된 기기 자료를 복구할 수 없다.
+- 이메일 회원가입·비밀번호 재설정·클라우드 동기화는 새 화면에서 제공하지 않는다. AI 추천은 별도 동의 후 제공한다. 운영자는 보관함 비밀번호나 삭제된 기기 자료를 복구할 수 없다.
 - DID 식별자는 공개 주소와 연결될 수 있다. 웹 호스팅·지갑·RPC 사업자의 접속 로그가 없어지는 것은 아니다. 기기 악성코드나 잠금 해제 중의 스크립트 침해까지 방어하는 장치는 아니다.
 
 ## 개발 및 배포
 
 Node.js 22.13 이상에서 `npm ci`, `npm test`, `npm run build`로 검사하고 빌드한다. `npm run dev`는 로컬 개발 서버다. 새 진입점은 `src/main.tsx`, 구현은 `src/did-*.ts(x)`다. 이전 클라우드 구현은 이전 자료 복구 시 참고할 수 있도록 소스에 남겼지만 새 번들에서는 불러오지 않는다.
 
-현재 운영 저장소는 GitHub Pages `main / root`의 빌드 파일 배포 방식이다. `dist/`의 파일들을 그대로 루트로 복사하고 CNAME은 유지한다. 수정 가능한 소스는 `pathfolio-source.zip`에 제공하며 node_modules, dist, .git, .env 파일을 포함하지 않는다. 소스 ZIP에서 `.github/workflows/pages.yml`은 소스를 별도 저장소 루트에 펼쳐 GitHub Actions로 배포할 때 사용하는 설정이다.
+현재 운영 저장소는 GitHub Pages `main / root`의 빌드 파일 배포 방식이다. 개발은 저장소의 `source/` 폴더에서 진행하고, 배포할 때 `source/dist/`의 파일을 저장소 루트에 복사하며 CNAME은 유지한다. `source/.github/workflows/pages.yml`은 소스를 별도 저장소 루트에 펼쳐 GitHub Actions 배포로 전환할 때 쓰는 템플릿이며 이 저장소에서는 자동 실행되지 않는다. 기존 `pathfolio-source.zip`은 이전 배포 시점의 소스 스냅샷이고, 수정 가능한 최신 소스와 문서는 `source/`에서 관리한다.
 
 검사: 암호화·파일 복원, 잘못된 비밀번호·DID·변조 거절, 동시 탭 저장 충돌, 서명과 내용·첨부파일 결합, 로그인 메시지 검증, 10MB 파일 왕복, 화면의 활동 작성·수정·잠금·재진입 및 서버 요청 없음. 테스트용 가상 지갑과 별도 브라우저 환경을 쓰며 실제 사용자의 거래를 대신 서명하지 않는다.
 
@@ -65,3 +88,11 @@ Node.js 22.13 이상에서 `npm ci`, `npm test`, `npm run build`로 검사하고
 3. Supabase Edge Function Secrets에 `CLOUDFLARE_AI_TOKEN`(Workers AI에만 권한), `CLOUDFLARE_ACCOUNT_ID`, `AI_RATE_SALT`(32바이트 이상 임의 비밀값), `DID_AI_ENABLED=true`를 등록한다. 비밀값을 GitHub나 채팅으로 보내지 않는다.
 4. 상태 GET의 ready=true와 비식별 테스트 기록에 대한 실제 추천을 확인한다. 키가 없으면 ready=false/POST 503으로 실패한다. Cloudflare 유료 요금제로 자동 전환하지 않는다.
 5. 참고: https://developers.cloudflare.com/workers-ai/platform/pricing/ 및 https://developers.cloudflare.com/workers-ai/platform/data-usage/
+
+### 로컬 개발과 선택 점검 도구
+
+이 폴더에서 `npm ci`를 실행한 뒤 `npm run dev`로 개발 서버를 시작한다. 암호화 보관함은 사이트 주소와 브라우저별로 별도로 저장되므로 로컬 주소에서는 운영 사이트의 기록이 자동으로 나타나지 않는다.
+
+현재 AI 중계 함수는 운영 사이트 `https://pathfolio.dinero.kr`의 origin만 허용한다. 로컬 개발 서버에서는 운영 AI 추천 호출이 거절될 수 있으며, 별도 서버를 구성하려면 Edge Function의 origin 검사, `src/did-ai-protocol.ts`의 엔드포인트와 `vite.config.ts`의 CSP를 함께 설정해야 한다. 서버 비밀값은 Supabase Secrets에만 등록한다.
+
+`npm test`와 `npm run build`는 기본 검사다. `scripts/check-did-ai.mjs`, `scripts/check-storage-access.mjs`, `scripts/verify-deployment.mjs`는 운영 서비스에 실제 네트워크 요청을 보내는 선택 점검 도구이므로 기본 테스트와 구분한다.
