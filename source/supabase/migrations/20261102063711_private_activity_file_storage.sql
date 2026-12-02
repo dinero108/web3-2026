@@ -1,0 +1,5 @@
+insert into storage.buckets (id,name,public,file_size_limit,allowed_mime_types)
+values ('activity-files','activity-files',false,10485760,array['application/pdf','image/jpeg','image/png','image/webp','text/plain','text/csv','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.openxmlformats-officedocument.presentationml.presentation','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','application/x-hwp','application/zip','video/mp4','audio/mpeg']);
+create policy "activity_files_own_read" on storage.objects for select to authenticated using (bucket_id='activity-files' and (storage.foldername(name))[1]=(select auth.uid())::text);
+create policy "activity_files_own_upload" on storage.objects for insert to authenticated with check (bucket_id='activity-files' and (storage.foldername(name))[1]=(select auth.uid())::text);
+create policy "activity_files_own_delete" on storage.objects for delete to authenticated using (bucket_id='activity-files' and (storage.foldername(name))[1]=(select auth.uid())::text);
