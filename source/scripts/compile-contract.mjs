@@ -1,0 +1,12 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import solc from 'solc';
+const source=fs.readFileSync('contracts/PathfolioSBT.sol','utf8').replace(/^\uFEFF/,'');
+const input={language:'Solidity',sources:{'PathfolioSBT.sol':{content:source}},settings:{optimizer:{enabled:true,runs:200},evmVersion:'cancun',outputSelection:{'*':{'*':['abi','evm.bytecode.object','evm.deployedBytecode.object']}}}};
+const output=JSON.parse(solc.compile(JSON.stringify(input),{import:p=>{try{return {contents:fs.readFileSync(path.join('node_modules',p),'utf8')};}catch{return {error:'Missing import: '+p};}}}));
+for(const error of output.errors??[])if(error.severity==='error')throw Error(error.formattedMessage);
+const artifact=output.contracts['PathfolioSBT.sol'].PathfolioSBT;
+fs.mkdirSync('src/generated',{recursive:true});
+fs.writeFileSync('src/generated/pathfolio-sbt.json',JSON.stringify({compiler:solc.version(),...artifact}));
+fs.writeFileSync('contracts/compiler-input.json',JSON.stringify({...input,sources:{...input.sources,...Object.fromEntries(Object.keys(output.sources).filter(x=>x!=='PathfolioSBT.sol').map(x=>[x,{content:fs.readFileSync(path.join('node_modules',x),'utf8')}]))}},null,2));
+console.log('PathfolioSBT compiled; bytecode bytes:',artifact.evm.bytecode.object.length/2);
