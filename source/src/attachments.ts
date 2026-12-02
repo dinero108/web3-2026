@@ -1,0 +1,8 @@
+import {supabase} from './supabase';
+import type {Attachment} from './portfolio-types';
+import {FILE_TYPES,ownedPaths,validateFiles} from './attachment-rules';
+export const FILE_BUCKET='activity-files';
+async function client(uid:string){if(!supabase)throw Error('파일 저장소에 연결하지 못했어요.');const {data,error}=await supabase.auth.getUser();if(error||data.user?.id!==uid)throw Error('로그인 상태가 바뀌었어요. 다시 로그인해 주세요.');return supabase;}
+export async function removeFiles(files:Attachment[],uid:string){if(!files.length)return;const paths=ownedPaths(files,uid);const c=await client(uid);const {error}=await c.storage.from(FILE_BUCKET).remove(paths);if(error)throw Error('파일 삭제를 완료하지 못했어요. 다시 시도해 주세요.');}
+export async function uploadFiles(files:File[],uid:string):Promise<Attachment[]>{validateFiles(files);const c=await client(uid),uploaded:Attachment[]=[];try{for(const file of files){const ext=file.name.split('.').pop()!.toLowerCase();const path=uid+'/'+crypto.randomUUID()+'.'+ext;const type=FILE_TYPES[ext];const {error}=await c.storage.from(FILE_BUCKET).upload(path,file,{contentType:type,upsert:false});if(error)throw Error('파일을 올리지 못했어요. 연결 상태와 파일 용량을 확인해 주세요.');uploaded.push({path,name:file.name,size:file.size,type});}return uploaded;}catch(e){await removeFiles(uploaded,uid).catch(()=>{});throw e;}}
+export async function downloadFile(file:Attachment,uid:string){ownedPaths([file],uid);const c=await client(uid);const {data,error}=await c.storage.from(FILE_BUCKET).download(file.path);if(error||!data)throw Error('파일을 내려받지 못했어요. 원래 파일을 저장한 계정인지 확인해 주세요.');await client(uid);const url=URL.createObjectURL(data);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}

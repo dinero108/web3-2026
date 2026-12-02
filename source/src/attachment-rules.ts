@@ -1,0 +1,9 @@
+import type {Attachment} from './portfolio-types';
+export const MAX_FILE_SIZE=10*1024*1024;
+export const MAX_FILES=5;
+export const FILE_TYPES:Record<string,string>={pdf:'application/pdf',jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',txt:'text/plain',csv:'text/csv',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',hwp:'application/x-hwp',hwpx:'application/zip',zip:'application/zip',mp4:'video/mp4',mp3:'audio/mpeg'};
+export const ACCEPT_FILES=Object.keys(FILE_TYPES).map(x=>'.'+x).join(',');
+export function validateFiles(files:File[],existing=0){if(files.length+existing>MAX_FILES)throw Error('활동 하나에 파일을 최대 5개까지 첨부할 수 있어요.');for(const f of files){if(!f.size||f.size>MAX_FILE_SIZE)throw Error('빈 파일은 올릴 수 없고, 파일 하나는 10MB 이하여야 해요.');if(f.name.length>180||!FILE_TYPES[f.name.split('.').pop()!.toLowerCase()])throw Error('지원하는 파일 형식과 파일 이름 길이(180자 이내)를 확인해 주세요.');}}
+export function validAttachments(value:unknown):value is Attachment[]|undefined{return value===undefined||(Array.isArray(value)&&value.length<=MAX_FILES&&value.every(f=>f&&typeof f.path==='string'&&/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.[a-z0-9]+$/i.test(f.path)&&typeof f.name==='string'&&f.name.length<=180&&typeof f.type==='string'&&f.type.length<150&&Number.isInteger(f.size)&&f.size>0&&f.size<=MAX_FILE_SIZE));}
+export function ownedPaths(files:Attachment[],uid:string){if(!validAttachments(files)||files.some(f=>f.path.split('/')[0]!==uid))throw Error('이 계정에 첨부한 파일만 사용할 수 있어요.');return files.map(f=>f.path);}
+export function fileSize(size:number){return size<1024*1024?Math.max(1,Math.round(size/1024))+' KB':(size/1024/1024).toFixed(1)+' MB';}

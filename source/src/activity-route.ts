@@ -1,0 +1,2 @@
+export function readRoute(search:string){const p=new URLSearchParams(search);const activity=p.get('activity')||'';const raw=p.get('tab')||'overview';const selected=raw==='roadmap'?'recommendations':raw;return {tab:activity?'activities':['overview','activities','recommendations','portfolio','badges','profile'].includes(selected)?selected:'overview',activity};}
+export function routeUrl(tab:string,activity=''){const p=new URLSearchParams();p.set('tab',tab);if(activity)p.set('activity',activity);return '?'+p.toString();}
